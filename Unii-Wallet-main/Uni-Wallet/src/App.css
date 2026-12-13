@@ -135,3 +135,26 @@
 .dashboard-container {
   padding-bottom: 1rem;
 }
+
+/* Monthly budget card */
+.budget-card p { font-weight: 500; }
+.budget-message { margin: 0.5rem 0 0.75rem; }
+.budget-near { color: #ad6800; }
+.budget-over { color: #cf1322; font-weight: 600; }
+.budget-categories {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.budget-categories li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.budget-edit label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}

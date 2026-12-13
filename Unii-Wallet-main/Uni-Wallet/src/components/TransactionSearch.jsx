@@ -3,6 +3,7 @@ import { Input, Table, Select, Radio } from "antd";
 import search from "../assets/search.svg";
 import { parse } from "papaparse";
 import { toast } from "react-toastify";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, cleanCsvRow } from "../budget";
 const { Option } = Select;
 
 const TransactionSearch = ({
@@ -16,30 +17,40 @@ const TransactionSearch = ({
   const [typeFilter, setTypeFilter] = useState("");
   const [sortKey, setSortKey] = useState("");
 
+  // Reads a CSV made by "Export to CSV" (columns name, type, date, amount, tag).
+  // Rows that aren't a valid income or expense are skipped and counted, not saved.
   function importFromCsv(event) {
     event.preventDefault();
-    try {
-      parse(event.target.files[0], {
-        header: true,
-        complete: async function (results) {
-          // Now results.data is an array of objects representing your CSV rows
-          for (const transaction of results.data) {
-            // Write each transaction to Firebase, you can use the addTransaction function here
-            console.log("Transactions", transaction);
-            const newTransaction = {
-              ...transaction,
-              amount: parseInt(transaction.amount),
-            };
-            await addTransaction(newTransaction, true);
+    const file = event.target.files && event.target.files[0];
+    const input = event.target;
+    if (!file) return;
+    parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: async function (results) {
+        let added = 0;
+        let skipped = 0;
+        for (const row of results.data) {
+          const transaction = cleanCsvRow(row);
+          if (!transaction) {
+            skipped++;
+            continue;
           }
-        },
-      });
-      toast.success("All Transactions Added");
-      fetchTransactions();
-      event.target.files = null;
-    } catch (e) {
-      toast.error(e.message);
-    }
+          const ok = await addTransaction(transaction, true);
+          if (ok === false) skipped++;
+          else added++;
+        }
+        if (added > 0) toast.success(`Added ${added} transaction${added === 1 ? "" : "s"}`);
+        if (skipped > 0) toast.warn(`Skipped ${skipped} row${skipped === 1 ? "" : "s"} that weren't valid`);
+        if (added === 0 && skipped === 0) toast.info("That file had no transactions in it.");
+        fetchTransactions();
+        input.value = "";
+      },
+      error: function (error) {
+        toast.error(`Couldn't read that file: ${error.message}`);
+        input.value = "";
+      },
+    });
   }
 
   const columns = [
@@ -64,7 +75,7 @@ const TransactionSearch = ({
       key: "amount",
     },
     {
-      title: "Tag",
+      title: "Category",
       dataIndex: "tag",
       key: "tag",
     },
@@ -131,16 +142,19 @@ const TransactionSearch = ({
         </Select>
       </div>
 
-      {/* <Select
-        style={{ width: 200, marginRight: 10 }}
-        onChange={(value) => setSelectedTag(value)}
-        placeholder="Filter by tag"
+      <Select
+        className="select-input"
+        style={{ marginTop: "1rem" }}
+        onChange={(value) => setSelectedTag(value || "")}
+        value={selectedTag || undefined}
+        placeholder="Filter by category"
         allowClear
+        aria-label="Filter by category"
       >
-        <Option value="food">Food</Option>
-        <Option value="education">Education</Option>
-        <Option value="office">Office</Option>
-      </Select> */}
+        {[...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((category) => (
+          <Option key={category} value={category}>{category}</Option>
+        ))}
+      </Select>
       <div className="my-table">
         <div
           style={{
@@ -148,6 +162,8 @@ const TransactionSearch = ({
             justifyContent: "space-between",
             alignItems: "center",
             width: "100%",
+            flexWrap: "wrap",
+            gap: "0.75rem",
             marginBottom: "1rem",
           }}
         >
@@ -167,7 +183,8 @@ const TransactionSearch = ({
               display: "flex",
               justifyContent: "center",
               gap: "1rem",
-              width: "400px",
+              maxWidth: "100%",
+              flexWrap: "wrap",
             }}
           >
             <button className="btn" onClick={exportToCsv}>
@@ -187,7 +204,7 @@ const TransactionSearch = ({
           </div>
         </div>
 
-        <Table columns={columns} dataSource={dataSource} />
+        <Table columns={columns} dataSource={dataSource} scroll={{ x: "max-content" }} />
       </div>
     </div>
   );

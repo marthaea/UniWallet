@@ -7,6 +7,7 @@ import Header from "./Header";
 import AddIncomeModal from "./Modals/AddIncome";
 import AddExpenseModal from "./Modals/AddExpense";
 import Cards from "./Cards";
+import BudgetCard from "./BudgetCard";
 import NoTransactions from "./NoTransactions";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "../firebase";
@@ -132,19 +133,17 @@ const Dashboard = () => {
 
   async function addTransaction(transaction, many) {
     try {
-      const docRef = await addDoc(
-        collection(db, `users/${user.uid}/transactions`),
-        transaction
-      );
-      console.log("Document written with ID: ", docRef.id);
+      await addDoc(collection(db, `users/${user.uid}/transactions`), transaction);
       if (!many) {
         toast.success("Transaction Added!");
       }
+      return true;
     } catch (e) {
       console.error("Error adding document: ", e);
       if (!many) {
         toast.error("Couldn't add transaction");
       }
+      return false;
     }
   }
 
@@ -176,9 +175,6 @@ const Dashboard = () => {
     colorField: "category",
   };
 
-  function reset() {
-    console.log("resetting");
-  }
   const cardStyle = {
     boxShadow: "0px 0px 30px 8px rgba(227, 227, 227, 0.75)",
     margin: "2rem",
@@ -215,8 +211,10 @@ const Dashboard = () => {
             showExpenseModal={showExpenseModal}
             showIncomeModal={showIncomeModal}
             cardStyle={cardStyle}
-            reset={reset}
           />
+          <Row style={{ display: "flex", flexWrap: "wrap" }}>
+            <BudgetCard user={user} transactions={transactions} cardStyle={cardStyle} />
+          </Row>
 
           <AddExpenseModal
             isExpenseModalVisible={isExpenseModalVisible}
@@ -232,14 +230,14 @@ const Dashboard = () => {
             <NoTransactions />
           ) : (
             <>
-              <Row gutter={16}>
+              <Row style={{ display: "flex", flexWrap: "wrap" }}>
                 <Card bordered={true} style={cardStyle}>
                   <h2>Financial Statistics</h2>
                   <Line {...{ ...balanceConfig, data: balanceData }} />
                 </Card>
 
                 <Card bordered={true} style={{ ...cardStyle, flex: 0.45 }}>
-                  <h2>Total Spending</h2>
+                  <h2>Spending by category</h2>
                   {spendingDataArray.length == 0 ? (
                     <p>Seems like you haven't spent anything till now...</p>
                   ) : (
