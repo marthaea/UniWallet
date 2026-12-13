@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Card, Row } from "antd";
-import { Line, Pie } from "@ant-design/charts";
+import { Line, Pie } from "@ant-design/plots";
 import moment from "moment";
 import TransactionSearch from "./TransactionSearch";
 import Header from "./Header";
@@ -85,9 +85,12 @@ const Dashboard = () => {
     setIsIncomeModalVisible(false);
   };
 
+  // Fetch again once Firebase knows who is signed in. On a page reload the
+  // user is still loading when the dashboard first renders.
   useEffect(() => {
     fetchTransactions();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const onFinish = (values, type) => {
     const newTransaction = {
@@ -180,7 +183,7 @@ const Dashboard = () => {
     boxShadow: "0px 0px 30px 8px rgba(227, 227, 227, 0.75)",
     margin: "2rem",
     borderRadius: "0.5rem",
-    minWidth: "400px",
+    minWidth: "min(400px, calc(100vw - 4rem))",
     flex: 1,
   };
 

@@ -12,7 +12,7 @@ function NoTransactions() {
         marginBottom: "2rem",
       }}
     >
-      <img src={transactions} style={{ width: "400px", margin: "4rem" }} />
+      <img src={transactions} alt="" style={{ width: "400px", maxWidth: "80%", margin: "4rem 0" }} />
       <p style={{ textAlign: "center", fontSize: "1.2rem" }}>
         You Have No Transactions Currently
       </p>

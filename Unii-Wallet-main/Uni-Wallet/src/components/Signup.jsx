@@ -48,8 +48,12 @@ const SignUpSignIn = () => {
   };
 
   const signUpWithEmail = async (e) => {
-    setLoading(true);
     e.preventDefault();
+    if (password !== confirmPassword) {
+      toast.error("The two passwords don't match.");
+      return;
+    }
+    setLoading(true);
     try {
       const result = await createUserWithEmailAndPassword(
         auth,
@@ -75,8 +79,7 @@ const SignUpSignIn = () => {
     setLoading(true);
     e.preventDefault();
     try {
-      const result = await signInWithEmailAndPassword(auth, email, password);
-      const user = result.user;
+      await signInWithEmailAndPassword(auth, email, password);
       navigate("/dashboard");
       toast.success("Logged In Successfully!");
       setLoading(false);
@@ -115,7 +118,7 @@ const SignUpSignIn = () => {
             <h2 style={{ textAlign: "center" }}>
               Log In on <span className="blue-text">Uni-Wallet.</span>
             </h2>
-            <form onSubmit={signUpWithEmail}>
+            <form onSubmit={signInWithEmail}>
               <div className="input-wrapper">
                 <p>Email</p>
                 <input
@@ -136,11 +139,7 @@ const SignUpSignIn = () => {
                 />
               </div>
 
-              <button
-                disabled={loading}
-                className="btn"
-                onClick={signInWithEmail}
-              >
+              <button type="submit" disabled={loading} className="btn">
                 {loading ? "Loading..." : " Log In with Email and Password"}
               </button>
             </form>
@@ -209,7 +208,7 @@ const SignUpSignIn = () => {
                 />
               </div>
 
-              <button type="submit" className="btn">
+              <button type="submit" disabled={loading} className="btn">
                 {loading ? "Loading..." : "Sign Up with Email and Password"}
               </button>
             </form>

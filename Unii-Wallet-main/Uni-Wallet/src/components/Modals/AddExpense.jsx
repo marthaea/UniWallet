@@ -1,8 +1,5 @@
 import React from "react";
 import {
-  Card,
-  Col,
-  Row,
   Button,
   Modal,
   Form,
@@ -10,26 +7,25 @@ import {
   DatePicker,
   Select,
 } from "antd";
-
-function AddIncomeModal({
-  isIncomeModalVisible,
-  handleIncomeCancel,
+function AddExpenseModal({
+  isExpenseModalVisible,
+  handleExpenseCancel,
   onFinish,
 }) {
   const [form] = Form.useForm();
   return (
     <Modal
       style={{ fontWeight: 600 }}
-      title="Add Income"
-      visible={isIncomeModalVisible}
-      onCancel={handleIncomeCancel}
+      title="Add Expense"
+      visible={isExpenseModalVisible}
+      onCancel={handleExpenseCancel}
       footer={null}
     >
       <Form
         form={form}
         layout="vertical"
         onFinish={(values) => {
-          onFinish(values, "income");
+          onFinish(values, "expense");
           form.resetFields();
         }}
       >
@@ -51,7 +47,7 @@ function AddIncomeModal({
           label="Amount"
           name="amount"
           rules={[
-            { required: true, message: "Please input the income amount!" },
+            { required: true, message: "Please input the expense amount!" },
           ]}
         >
           <Input type="number" className="custom-input" />
@@ -61,28 +57,30 @@ function AddIncomeModal({
           label="Date"
           name="date"
           rules={[
-            { required: true, message: "Please select the income date!" },
+            { required: true, message: "Please select the expense date!" },
           ]}
         >
-          <DatePicker format="YYYY-MM-DD" className="custom-input" />
+          <DatePicker className="custom-input" format="YYYY-MM-DD" />
         </Form.Item>
         <Form.Item
-          style={{ fontWeight: 600 }}
           label="Tag"
           name="tag"
+          style={{ fontWeight: 600 }}
           rules={[{ required: true, message: "Please select a tag!" }]}
         >
           <Select className="select-input-2">
-            <Select.Option value="scholarships">scholarships</Select.Option>
-            <Select.Option value="allowances">allowances</Select.Option>
-            <Select.Option value="part-time jobs">part-time jobs</Select.Option>
-            <Select.Option value="Financial-aid">Financial-aid</Select.Option>
+            <Select.Option value="Tuition">Tuition</Select.Option>
+            <Select.Option value="Rent">Rent</Select.Option>
+            <Select.Option value="Entertainment">Entertainment</Select.Option>
+            <Select.Option value="Groceries">Groceries</Select.Option>
+            <Select.Option value="Transport">Transport</Select.Option>
+
             {/* Add more tags here */}
           </Select>
         </Form.Item>
         <Form.Item>
           <Button className="btn btn-blue" type="primary" htmlType="submit">
-            Add Income
+            Add Expense
           </Button>
         </Form.Item>
       </Form>
@@ -90,4 +88,4 @@ function AddIncomeModal({
   );
 }
 
-export default AddIncomeModal;
+export default AddExpenseModal;
