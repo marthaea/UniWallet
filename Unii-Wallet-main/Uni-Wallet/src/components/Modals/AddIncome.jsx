@@ -49,6 +49,7 @@ function AddIncomeModal({
           name="amount"
           rules={[
             { required: true, message: "Please input the income amount!" },
+            { validator: (_, v) => (v === undefined || v === "" || Number(v) > 0 ? Promise.resolve() : Promise.reject(new Error("The amount must be more than zero."))) },
           ]}
         >
           <Input type="number" className="custom-input" />

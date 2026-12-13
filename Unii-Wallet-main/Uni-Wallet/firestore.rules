@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// UniWallet keeps each person's data under users/<their uid>.
+// Only that signed-in person can read or write it. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // The profile made at sign-up: name, email, photoURL, createdAt.
+    match /users/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+
+      // Income and expenses.
+      match /transactions/{transactionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['type', 'date', 'amount', 'tag', 'name'])
+          && request.resource.data.type in ['income', 'expense']
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.date is string
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 200
+          && request.resource.data.tag is string
+          && request.resource.data.tag.size() <= 60;
+      }
+
+      // Settings such as the monthly budget.
+      match /settings/{settingId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}

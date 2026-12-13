@@ -7,6 +7,7 @@ import {
   DatePicker,
   Select,
 } from "antd";
+import { EXPENSE_CATEGORIES } from "../../budget";
 function AddExpenseModal({
   isExpenseModalVisible,
   handleExpenseCancel,
@@ -48,6 +49,7 @@ function AddExpenseModal({
           name="amount"
           rules={[
             { required: true, message: "Please input the expense amount!" },
+            { validator: (_, v) => (v === undefined || v === "" || Number(v) > 0 ? Promise.resolve() : Promise.reject(new Error("The amount must be more than zero."))) },
           ]}
         >
           <Input type="number" className="custom-input" />
@@ -63,19 +65,15 @@ function AddExpenseModal({
           <DatePicker className="custom-input" format="YYYY-MM-DD" />
         </Form.Item>
         <Form.Item
-          label="Tag"
+          label="Category"
           name="tag"
           style={{ fontWeight: 600 }}
-          rules={[{ required: true, message: "Please select a tag!" }]}
+          rules={[{ required: true, message: "Please pick a category!" }]}
         >
           <Select className="select-input-2">
-            <Select.Option value="Tuition">Tuition</Select.Option>
-            <Select.Option value="Rent">Rent</Select.Option>
-            <Select.Option value="Entertainment">Entertainment</Select.Option>
-            <Select.Option value="Groceries">Groceries</Select.Option>
-            <Select.Option value="Transport">Transport</Select.Option>
-
-            {/* Add more tags here */}
+            {EXPENSE_CATEGORIES.map((category) => (
+              <Select.Option key={category} value={category}>{category}</Select.Option>
+            ))}
           </Select>
         </Form.Item>
         <Form.Item>

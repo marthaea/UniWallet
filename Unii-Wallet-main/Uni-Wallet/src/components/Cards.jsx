@@ -8,7 +8,6 @@ function Cards({
   showExpenseModal,
   showIncomeModal,
   cardStyle,
-  reset,
 }) {
   // Add number formatting helper
   const formatCurrency = (amount) => {
@@ -31,9 +30,6 @@ function Cards({
       <Card bordered={true} style={cardStyle}>
         <h2>Current Balance</h2>
         <p>{formatCurrency(currentBalance)}</p>
-        <div className="btn btn-blue" style={{ margin: 0 }} onClick={reset}>
-          Reset Balance
-        </div>
       </Card>
 
       <Card bordered={true} style={cardStyle}>
